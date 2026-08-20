@@ -1,0 +1,9 @@
+{
+ "fullscreen": false,
+ "music": 0.55,
+ "difficulty": "hard",
+ "world_size": "big",
+ "show_fps": true,
+ "nick": "5year",
+ "vsync": true
+}
