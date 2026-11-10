@@ -234,6 +234,10 @@ class Game(object):
     # ------------------------------------------------------------ клавиши
     def on_key(self, e):
         k = e.key
+        if self.show_help:
+            if k in (pygame.K_ESCAPE, pygame.K_h):
+                self.show_help = False
+            return
         if self.state == "lobby":
             self.on_key_lobby(e)
             return
@@ -278,9 +282,9 @@ class Game(object):
         elif k == pygame.K_t and self.mode != "sp":
             self.chat_open = True
             self.chat_buf = ""
-        elif k == pygame.K_e:
+        elif k == pygame.K_e and not self.ui:
             self.act_interact()
-        elif k == pygame.K_f:
+        elif k == pygame.K_f and not self.ui:
             self.act_use()
         elif k == pygame.K_r and not self.ui:
             p.orient = (getattr(p, "orient", 0) + 1) % 2
@@ -292,9 +296,9 @@ class Game(object):
             self.act_drop(stack=bool(getattr(e, "mod", 0) & pygame.KMOD_SHIFT))
         elif k in (pygame.K_SPACE,) and not self.ui:
             self.act_attack()
-        elif pygame.K_1 <= k <= pygame.K_9:
+        elif pygame.K_1 <= k <= pygame.K_9 and not self.ui:
             self.act_sel(k - pygame.K_1)
-        elif k == pygame.K_0:
+        elif k == pygame.K_0 and not self.ui:
             self.act_sel(9)
         elif k == pygame.K_m:
             self.mus.toggle()
@@ -328,6 +332,8 @@ class Game(object):
             self.act_trade(npc_key, item, self.shop_side == 0)
 
     def on_click(self, e):
+        if self.show_help or self.chat_open or self.editing:
+            return
         pos = self.to_canvas(e.pos)
         if self.state == "lobby":
             self.on_click_lobby(pos, e)
@@ -335,6 +341,8 @@ class Game(object):
         if self.state != "play":
             return
         w = self.world
+        if self.ui and e.button != 1:
+            return
         if e.button == 1:
             if self.ui and self.ui.startswith("shop"):
                 npc_key = self.ui.split(":", 1)[1]
@@ -353,12 +361,12 @@ class Game(object):
                 if 0 <= idx < len(recs) and pos[0] > W - 460:
                     self.sel_recipe = idx
                     self.act_craft(idx)
-                    return
+                return
             if self.ui == "inv":
                 idx = self.slot_at(pos)
                 if idx is not None:
                     self.act_sel(idx)
-                    return
+                return
             self.act_attack()
         elif e.button == 3:
             self.act_use()
@@ -774,7 +782,8 @@ class Game(object):
     def update(self, dt):
         w = self.world
         keys = pygame.key.get_pressed()
-        active = self.state == "play" and not self.ui and not self.chat_open and not self.editing
+        active = (self.state == "play" and not self.ui and not self.chat_open
+                  and not self.editing and not self.show_help)
         mx = (1 if keys[pygame.K_d] or keys[pygame.K_RIGHT] else 0) - \
              (1 if keys[pygame.K_a] or keys[pygame.K_LEFT] else 0)
         my = (1 if keys[pygame.K_s] or keys[pygame.K_DOWN] else 0) - \
@@ -1606,7 +1615,7 @@ class Game(object):
             ("6. Алмазный ключ: 3 осколка с боссов + 2 золотых слитка + алмаз на наковальне.", C_GOLD),
             ("7. 8 боссов, у каждого своя музыка и своя атака.", C_TEXT),
             ("", C_TEXT),
-            ("H — ЗАКРЫТЬ СПРАВКУ", C_DIM),
+            ("H / ESC — ЗАКРЫТЬ СПРАВКУ", C_DIM),
         ]
         # высота строки подбирается так, чтобы всё влезло в панель,
         # а каждая строка обрезается по её ширине
