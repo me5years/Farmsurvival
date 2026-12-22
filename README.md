@@ -1,4 +1,7 @@
+[![Built with AppJet](https://appjet.ai/assets/brand/built-with-appjet.svg)](https://appjet.ai)
 # 🌾 FARM SURVIVAL
+
+
 
 Пиксельная выживалка-ферма с видом сверху в духе Don't Starve Together — **на чистом Python**.
 Вся графика и вся музыка генерируются кодом: ни одного скачанного файла.
